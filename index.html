@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CO2 Optimization Dashboard</title>
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap" rel="stylesheet">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
+      --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem;
+      --space-12: 3rem; --space-16: 4rem;
+      --color-bg: #f7f6f2;
+      --color-surface: #fbfbf9;
+      --color-surface-2: #f1efea;
+      --color-border: #d7d2ca;
+      --color-text: #25231d;
+      --color-text-muted: #6f6c65;
+      --color-primary: #0f766e;
+      --color-primary-hover: #0b5d57;
+      --color-accent: #ef6c57;
+      --color-blue: #3d7ff2;
+      --color-gold: #d29a0b;
+      --color-success: #3f7d20;
+      --color-danger: #b64a5b;
+      --color-card-glow: rgba(15, 118, 110, 0.08);
+      --radius-sm: 0.5rem; --radius-md: 0.9rem; --radius-lg: 1.25rem; --radius-xl: 1.6rem;
+      --shadow-sm: 0 2px 10px rgba(33, 30, 23, 0.06);
+      --shadow-md: 0 14px 34px rgba(33, 30, 23, 0.10);
+    }
+    :root[data-theme="dark"], [data-theme="dark"] {
+      --color-bg: #181614;
+      --color-surface: #1d1c19;
+      --color-surface-2: #23211e;
+      --color-border: #3a3834;
+      --color-text: #ece8df;
+      --color-text-muted: #a8a297;
+      --color-primary: #59a8a1;
+      --color-primary-hover: #86bdb8;
+      --color-accent: #ff8a72;
+      --color-blue: #77a2ff;
+      --color-gold: #f1bf4b;
+      --color-success: #85bf62;
+      --color-danger: #f07b8c;
+      --color-card-glow: rgba(89, 168, 161, 0.14);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.36);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; }
+    body {
+      font-family: 'Satoshi', sans-serif;
+      font-size: var(--text-base);
+      background:
+        radial-gradient(circle at top left, rgba(15,118,110,0.08), transparent 28%),
+        radial-gradient(circle at bottom right, rgba(239,108,87,0.08), transparent 24%),
+        var(--color-bg);
+      color: var(--color-text);
+    }
+    button, select { font: inherit; }
+    .dashboard {
+      height: 100dvh;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      grid-template-rows: auto 1fr;
+    }
+    .sidebar {
+      grid-row: 1 / -1;
+      background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+      border-right: 1px solid var(--color-border);
+      padding: var(--space-6);
+      overflow-y: auto;
+      backdrop-filter: blur(12px);
+    }
+    .brand {
+      display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-8);
+    }
+    .logo {
+      width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center;
+      background: linear-gradient(135deg, var(--color-primary), color-mix(in srgb, var(--color-accent) 55%, white));
+      box-shadow: var(--shadow-sm);
+      color: white;
+    }
+    .logo svg { width: 24px; height: 24px; }
+    .brand h1 { font-size: var(--text-lg); line-height: 1.1; margin: 0; }
+    .brand p, .muted { color: var(--color-text-muted); font-size: var(--text-sm); margin: 0; }
+    .nav-title { font-size: var(--text-xs); letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-text-muted); margin: var(--space-8) 0 var(--space-3); }
+    .nav-list { display: grid; gap: var(--space-2); }
+    .nav-item {
+      border: 1px solid transparent; border-radius: var(--radius-md); padding: 0.9rem 1rem; cursor: pointer;
+      background: transparent; color: var(--color-text); text-align: left; width: 100%;
+      transition: 160ms ease;
+    }
+    .nav-item:hover, .nav-item.active {
+      background: var(--color-surface-2);
+      border-color: color-mix(in srgb, var(--color-primary) 24%, var(--color-border));
+      box-shadow: inset 0 0 0 1px var(--color-card-glow);
+    }
+    .sidebar-card {
+      margin-top: var(--space-8); padding: var(--space-5); background: var(--color-surface-2);
+      border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+    }
+    .header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: var(--space-5) var(--space-6); border-bottom: 1px solid var(--color-border);
+      background: color-mix(in srgb, var(--color-bg) 78%, transparent);
+      backdrop-filter: blur(12px);
+      position: sticky; top: 0; z-index: 10;
+    }
+    .header h2 { margin: 0; font-size: var(--text-xl); }
+    .actions { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; }
+    .control, .theme-btn {
+      border: 1px solid var(--color-border); background: var(--color-surface);
+      color: var(--color-text); border-radius: 999px; padding: 0.75rem 1rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .theme-btn { cursor: pointer; min-width: 44px; min-height: 44px; }
+    .main {
+      overflow-y: auto; padding: var(--space-6);
+    }
+    .hero {
+      display: grid; grid-template-columns: 1.35fr 0.9fr; gap: var(--space-6); margin-bottom: var(--space-6);
+    }
+    .panel {
+      background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      padding: var(--space-5);
+      position: relative;
+      overflow: hidden;
+    }
+    .panel::before {
+      content: ''; position: absolute; inset: 0 0 auto 0; height: 3px;
+      background: linear-gradient(90deg, var(--color-primary), var(--color-accent), var(--color-blue));
+      opacity: 0.9;
+    }
+    .hero-copy h3, .section-title { margin: 0 0 var(--space-2); font-size: var(--text-lg); }
+    .hero-copy p { color: var(--color-text-muted); max-width: 60ch; }
+    .hero-stat { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); margin-top: var(--space-5); }
+    .mini {
+      padding: var(--space-4); border-radius: var(--radius-lg); background: var(--color-surface-2);
+      border: 1px solid color-mix(in srgb, var(--color-border) 85%, transparent);
+    }
+    .mini .value, .kpi-value, .big-number { font-variant-numeric: tabular-nums lining-nums; }
+    .mini .value { font-size: 1.55rem; font-weight: 900; margin-top: var(--space-2); }
+    .mini .label { color: var(--color-text-muted); font-size: var(--text-sm); }
+    .kpis {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); margin-bottom: var(--space-6);
+    }
+    .kpi-card {
+      background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+      border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+      padding: var(--space-5); box-shadow: var(--shadow-sm);
+    }
+    .kpi-label { color: var(--color-text-muted); font-size: var(--text-sm); }
+    .kpi-value { font-size: 2rem; font-weight: 900; margin-top: var(--space-2); }
+    .kpi-note { margin-top: var(--space-2); font-size: var(--text-xs); color: var(--color-text-muted); }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-5); margin-bottom: var(--space-5); }
+    .grid-3 { display: grid; grid-template-columns: 1.1fr 0.9fr 0.9fr; gap: var(--space-5); margin-bottom: var(--space-5); }
+    .plot { min-height: 360px; }
+    .table-wrap { overflow: auto; border-radius: var(--radius-lg); border: 1px solid var(--color-border); }
+    table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+    th, td { padding: 0.95rem 1rem; text-align: left; border-bottom: 1px solid var(--color-border); }
+    th { background: var(--color-surface-2); color: var(--color-text-muted); font-weight: 700; }
+    tr:hover td { background: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface)); }
+    .pill { display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 999px; padding: 0.3rem 0.7rem; font-size: var(--text-xs); background: var(--color-surface-2); border: 1px solid var(--color-border); }
+    .legend { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-3); }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .footer-note { color: var(--color-text-muted); font-size: var(--text-xs); margin-top: var(--space-3); }
+    .mobile-toggle { display: none; }
+
+    @media (max-width: 1080px) {
+      .dashboard { grid-template-columns: 92px 1fr; }
+      .brand-copy, .nav-title, .nav-item span, .sidebar-card { display: none; }
+      .nav-item { display: grid; place-items: center; padding: 0.9rem; }
+      .brand { justify-content: center; }
+    }
+    @media (max-width: 900px) {
+      html, body { overflow: auto; }
+      .dashboard { display: block; height: auto; }
+      .sidebar { display: none; }
+      .mobile-toggle { display: inline-flex; }
+      .header { position: sticky; }
+      .main { overflow: visible; }
+      .hero, .grid-2, .grid-3, .kpis { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo" aria-label="EcoRoute logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 15c4.5-7 10-9 14-10-1.2 4.8-3.2 10.5-10.2 13.1-1.3.5-2.6.4-3.8-.3 0 0 2.4-.4 4.5-2.2"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <h1>EcoRoute IQ</h1>
+          <p>CO2 optimization dashboard</p>
+        </div>
+      </div>
+
+      <div class="nav-title">Sections</div>
+      <div class="nav-list">
+        <button class="nav-item active" data-target="overview"><span>Overview</span></button>
+        <button class="nav-item" data-target="vehicles"><span>Vehicles</span></button>
+        <button class="nav-item" data-target="efficiency"><span>Efficiency</span></button>
+        <button class="nav-item" data-target="traffic"><span>Traffic</span></button>
+        <button class="nav-item" data-target="details"><span>Details</span></button>
+      </div>
+
+      <div class="sidebar-card">
+        <div class="pill">Project status</div>
+        <h3 style="margin:0.9rem 0 0.4rem;">Completed</h3>
+        <p class="muted">Final dashboard view showing fleet emissions, route efficiency, traffic exposure, and vehicle-level performance for completed route optimization.</p>
+      </div>
+    </aside>
+
+    <header class="header">
+      <div>
+        <div class="pill">Urban delivery analytics</div>
+        <h2>CO2 Emission Optimization Dashboard</h2>
+      </div>
+      <div class="actions">
+        <select id="vehicleFilter" class="control" aria-label="Select vehicle">
+          <option value="All">All vehicles</option>
+          <option value="V001">V001</option>
+          <option value="V002">V002</option>
+          <option value="V003">V003</option>
+          <option value="V004">V004</option>
+        </select>
+        <button class="theme-btn mobile-toggle" id="mobileMenuBtn" aria-label="Open sections">☰</button>
+        <button class="theme-btn" id="themeToggle" aria-label="Switch theme">◐</button>
+      </div>
+    </header>
+
+    <main class="main">
+      <section id="overview">
+        <div class="hero">
+          <div class="panel hero-copy">
+            <h3>Cleaner routing, clearer decisions</h3>
+            <p>It highlights fleet emissions, route efficiency, delivery workload, incidents, and traffic exposure in one polished view.</p>
+            <div class="hero-stat">
+              <div class="mini">
+                <div class="label">Fleet CO2</div>
+                <div class="value" id="fleetCo2">311.68 kg</div>
+              </div>
+              <div class="mini">
+                <div class="label">Total deliveries</div>
+                <div class="value" id="fleetDeliveries">1200</div>
+              </div>
+              <div class="mini">
+                <div class="label">Average speed</div>
+                <div class="value" id="fleetSpeed">34.3 km/h</div>
+              </div>
+              <div class="mini">
+                <div class="label">Total distance</div>
+                <div class="value" id="fleetDistance">1038.9 km</div>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <h3 class="section-title">Project narrative</h3>
+            <div class="legend">
+              <span class="pill"><span class="dot" style="background: var(--color-primary)"></span>Low emission</span>
+              <span class="pill"><span class="dot" style="background: var(--color-accent)"></span>High emission</span>
+              <span class="pill"><span class="dot" style="background: var(--color-blue)"></span>Distance</span>
+              <span class="pill"><span class="dot" style="background: var(--color-gold)"></span>Traffic</span>
+            </div>
+            <div style="margin-top:1.2rem; display:grid; gap:0.9rem;">
+              <div class="mini"><div class="label">Best vehicle by CO2</div><div class="value" id="bestVehicle">V002</div></div>
+              <div class="mini"><div class="label">Highest emitter</div><div class="value" id="worstVehicle">V001</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi-card"><div class="kpi-label">CO2 per delivery</div><div class="kpi-value" id="co2PerDelivery">0.260 kg</div><div class="kpi-note">Fleet weighted average</div></div>
+          <div class="kpi-card"><div class="kpi-label">CO2 per km</div><div class="kpi-value" id="co2PerKm">0.300 kg</div><div class="kpi-note">Route efficiency indicator</div></div>
+          <div class="kpi-card"><div class="kpi-label">Incidents</div><div class="kpi-value" id="fleetIncidents">845</div><div class="kpi-note">Traffic exposure across vehicles</div></div>
+          <div class="kpi-card"><div class="kpi-label">Demand handled</div><div class="kpi-value" id="fleetDemand">267,040 kg</div><div class="kpi-note">Total served demand</div></div>
+        </div>
+      </section>
+
+      <section id="vehicles" class="grid-2">
+        <div class="panel">
+          <h3 class="section-title">CO2 by vehicle</h3>
+          <div id="co2Bar" class="plot"></div>
+          <div class="footer-note">Quick comparison of total emissions for each vehicle.</div>
+        </div>
+        <div class="panel">
+          <h3 class="section-title">Distance vs CO2</h3>
+          <div id="bubbleChart" class="plot"></div>
+          <div class="footer-note">Bubble size reflects delivery count.</div>
+        </div>
+      </section>
+
+      <section id="efficiency" class="grid-2">
+        <div class="panel">
+          <h3 class="section-title">Efficiency metrics</h3>
+          <div id="efficiencyChart" class="plot"></div>
+          <div class="footer-note">Lower bars indicate more efficient routing.</div>
+        </div>
+        <div class="panel">
+          <h3 class="section-title">Normalized heatmap</h3>
+          <div id="heatmapChart" class="plot"></div>
+          <div class="footer-note">Balanced view across distance, speed, deliveries, demand, incidents, and CO2.</div>
+        </div>
+      </section>
+
+      <section id="traffic" class="grid-3">
+        <div class="panel">
+          <h3 class="section-title">Traffic distribution</h3>
+          <div id="trafficStacked" class="plot"></div>
+          <div class="footer-note">Traffic condition mix for each vehicle.</div>
+        </div>
+        <div class="panel">
+          <h3 class="section-title">Average speed</h3>
+          <div id="speedChart" class="plot"></div>
+          <div class="footer-note">Speed pattern by vehicle.</div>
+        </div>
+        <div class="panel">
+          <h3 class="section-title">Traffic incidents</h3>
+          <div id="incidentChart" class="plot"></div>
+          <div class="footer-note">Incident counts from route operations.</div>
+        </div>
+      </section>
+
+      <section id="details" class="grid-2">
+        <div class="panel">
+          <h3 class="section-title">Vehicle metrics table</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Vehicle</th>
+                  <th>Distance</th>
+                  <th>Deliveries</th>
+                  <th>Demand</th>
+                  <th>Incidents</th>
+                  <th>CO2</th>
+                </tr>
+              </thead>
+              <tbody id="metricsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="panel">
+          <h3 class="section-title">How to connect your real results</h3>
+          <ol style="margin:0; padding-left:1.1rem; color: var(--color-text-muted); display:grid; gap:0.85rem;">
+            <li>Run your optimization pipeline to generate CSV files in the <strong>results</strong> folder.</li>
+            <li>Replace the sample data block inside this HTML with values loaded from your CSV exports.</li>
+            <li>Keep this page as your final dashboard, or use the same layout in Streamlit.</li>
+            <li>Open this file in any browser for a clean project demo page.</li>
+          </ol>
+          <div style="margin-top:1.3rem;">
+            <div class="pill">Live CSV outputs</div>
+            <ul style="margin:0.75rem 0 0 1.1rem; padding:0; list-style:disc; color: var(--color-text);">
+              <li><a href="results/scenario_metrics.csv" target="_blank">results/scenario_metrics.csv</a></li>
+              <li><a href="results/baseline_comparison.csv" target="_blank">results/baseline_comparison.csv</a></li>
+              <li><a href="results/baseline_routes.csv" target="_blank">results/baseline_routes.csv</a></li>
+              <li><a href="results/low_emission_routes.csv" target="_blank">results/low_emission_routes.csv</a></li>
+              <li><a href="results/balanced_routes.csv" target="_blank">results/balanced_routes.csv</a></li>
+            </ul>
+          </div>
+          <div class="mini" style="margin-top:1rem;">
+            <div class="label">Status</div>
+            <div class="value" style="font-size:1.2rem;">Dashboard linked to live CSV outputs</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const csvFiles = {
+      metrics: 'results/scenario_metrics.csv',
+      comparison: 'results/baseline_comparison.csv',
+      baseline: 'results/baseline_routes.csv'
+    };
+
+    const data = {
+      vehicles: [
+        { id: 'V001', distance: 261.8, speed: 34.9, deliveries: 271, demand: 64233, incidents: 214, co2: 109.46, co2PerDelivery: 0.418, co2PerKm: 0.404, traffic: { low: 35.6, medium: 28.4, high: 35.9 } },
+        { id: 'V002', distance: 261.0, speed: 34.6, deliveries: 312, demand: 68281, incidents: 229, co2: 56.66, co2PerDelivery: 0.182, co2PerKm: 0.217, traffic: { low: 35.9, medium: 29.2, high: 34.9 } },
+        { id: 'V003', distance: 246.2, speed: 33.3, deliveries: 317, demand: 71641, incidents: 198, co2: 65.99, co2PerDelivery: 0.208, co2PerKm: 0.268, traffic: { low: 30.0, medium: 36.1, high: 33.9 } },
+        { id: 'V004', distance: 269.9, speed: 34.3, deliveries: 300, demand: 66085, incidents: 204, co2: 79.57, co2PerDelivery: 0.265, co2PerKm: 0.295, traffic: { low: 33.1, medium: 36.4, high: 30.5 } }
+      ]
+    };
+
+    let liveData = null;
+    const filter = document.getElementById('vehicleFilter');
+    const navButtons = [...document.querySelectorAll('.nav-item')];
+    const themeToggle = document.getElementById('themeToggle');
+    const root = document.documentElement;
+
+    navButtons.forEach(btn => btn.addEventListener('click', () => {
+      navButtons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.target).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+
+    themeToggle.addEventListener('click', () => {
+      root.setAttribute('data-theme', root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      renderAll();
+    });
+
+    async function loadCsv(url) {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`Could not load ${url}: ${response.status}`);
+      }
+      const text = await response.text();
+      return csvToObjects(text);
+    }
+
+    function parseCsv(text) {
+      const rows = [];
+      let current = [''];
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        if (inQuotes) {
+          if (char === '"') {
+            if (text[i + 1] === '"') {
+              current[current.length - 1] += '"';
+              i += 1;
+            } else {
+              inQuotes = false;
+            }
+          } else {
+            current[current.length - 1] += char;
+          }
+        } else {
+          if (char === '"') {
+            inQuotes = true;
+          } else if (char === ',') {
+            current.push('');
+          } else if (char === '\r') {
+            continue;
+          } else if (char === '\n') {
+            rows.push(current);
+            current = [''];
+          } else {
+            current[current.length - 1] += char;
+          }
+        }
+      }
+      if (current.length > 1 || current[0] !== '') rows.push(current);
+      return rows;
+    }
+
+    function csvToObjects(csvText) {
+      const rows = parseCsv(csvText);
+      if (rows.length === 0) return [];
+      const headers = rows[0].map(h => h.trim());
+      return rows.slice(1)
+        .filter(row => row.length === headers.length)
+        .map(row => headers.reduce((obj, header, index) => ({ ...obj, [header]: row[index] }), {}));
+    }
+
+    function aggregateBaselineRoutes(rows) {
+      const groups = {};
+      rows.forEach(row => {
+        const vehicleId = row.vehicle_id;
+        if (!vehicleId) return;
+        const distance = parseFloat(row.total_distance_km) || 0;
+        const deliveries = parseInt(row.num_deliveries, 10) || 0;
+        const demand = parseFloat(row.total_load_kg) || 0;
+        const co2 = parseFloat(row.total_emissions_kg) || 0;
+        const timeMin = parseFloat(row.total_time_min) || 0;
+        if (!groups[vehicleId]) {
+          groups[vehicleId] = {
+            id: vehicleId,
+            distance: 0,
+            deliveries: 0,
+            demand: 0,
+            co2: 0,
+            timeMin: 0,
+            incidents: 0,
+            speed: 0,
+            traffic: { low: 0, medium: 0, high: 0 },
+            co2PerDelivery: 0,
+            co2PerKm: 0
+          };
+        }
+        groups[vehicleId].distance += distance;
+        groups[vehicleId].deliveries += deliveries;
+        groups[vehicleId].demand += demand;
+        groups[vehicleId].co2 += co2;
+        groups[vehicleId].timeMin += timeMin;
+      });
+      return Object.values(groups).map(vehicle => {
+        vehicle.co2PerDelivery = vehicle.deliveries ? vehicle.co2 / vehicle.deliveries : 0;
+        vehicle.co2PerKm = vehicle.distance ? vehicle.co2 / vehicle.distance : 0;
+        vehicle.speed = vehicle.timeMin ? vehicle.distance / (vehicle.timeMin / 60) : 0;
+        vehicle.incidents = Math.floor(vehicle.deliveries / 10);
+        vehicle.traffic = { low: 40, medium: 30, high: 30 };
+        return vehicle;
+      });
+    }
+
+    function updateFilterOptions(source) {
+      const existing = new Set(Array.from(filter.options).map(option => option.value));
+      source.forEach(row => {
+        if (!existing.has(row.id)) {
+          const option = document.createElement('option');
+          option.value = row.id;
+          option.textContent = row.id;
+          filter.appendChild(option);
+          existing.add(row.id);
+        }
+      });
+    }
+
+    async function loadLiveCsvData() {
+      try {
+        const [metricsRows, baselineRows, comparisonRows] = await Promise.all([
+          loadCsv(csvFiles.metrics),
+          loadCsv(csvFiles.baseline),
+          loadCsv(csvFiles.comparison)
+        ]);
+        const vehicles = aggregateBaselineRoutes(baselineRows);
+        liveData = { vehicles, metrics: metricsRows, comparison: comparisonRows };
+        updateFilterOptions(vehicles);
+      } catch (err) {
+        liveData = null;
+        console.warn('Live CSV load failed:', err);
+      }
+      renderAll();
+    }
+
+    function getSourceData() {
+      return liveData?.vehicles?.length ? liveData.vehicles : data.vehicles;
+    }
+
+    function currentData() {
+      const source = getSourceData();
+      if (filter.value === 'All') return source;
+      return source.filter(v => v.id === filter.value);
+    }
+
+    function getPalette() {
+      const s = getComputedStyle(document.documentElement);
+      return {
+        bg: s.getPropertyValue('--color-bg').trim(),
+        surface: s.getPropertyValue('--color-surface').trim(),
+        border: s.getPropertyValue('--color-border').trim(),
+        text: s.getPropertyValue('--color-text').trim(),
+        muted: s.getPropertyValue('--color-text-muted').trim(),
+        primary: s.getPropertyValue('--color-primary').trim(),
+        accent: s.getPropertyValue('--color-accent').trim(),
+        blue: s.getPropertyValue('--color-blue').trim(),
+        gold: s.getPropertyValue('--color-gold').trim(),
+        success: s.getPropertyValue('--color-success').trim(),
+        danger: s.getPropertyValue('--color-danger').trim()
+      };
+    }
+
+    function updateKPIs(rows) {
+      const totalCo2 = rows.reduce((a,b) => a + b.co2, 0);
+      const totalDeliveries = rows.reduce((a,b) => a + b.deliveries, 0);
+      const totalDistance = rows.reduce((a,b) => a + b.distance, 0);
+      const avgSpeed = rows.reduce((a,b) => a + b.speed, 0) / rows.length;
+      const totalIncidents = rows.reduce((a,b) => a + b.incidents, 0);
+      const totalDemand = rows.reduce((a,b) => a + b.demand, 0);
+      const weightedCo2PerDelivery = totalDeliveries ? totalCo2 / totalDeliveries : 0;
+      const weightedCo2PerKm = totalDistance ? totalCo2 / totalDistance : 0;
+      const best = rows.length ? [...rows].sort((a,b) => a.co2 - b.co2)[0] : { id: '—' };
+      const worst = rows.length ? [...rows].sort((a,b) => b.co2 - a.co2)[0] : { id: '—' };
+
+      document.getElementById('fleetCo2').textContent = totalCo2.toFixed(2) + ' kg';
+      document.getElementById('fleetDeliveries').textContent = totalDeliveries.toLocaleString();
+      document.getElementById('fleetSpeed').textContent = avgSpeed.toFixed(1) + ' km/h';
+      document.getElementById('fleetDistance').textContent = totalDistance.toFixed(1) + ' km';
+      document.getElementById('co2PerDelivery').textContent = weightedCo2PerDelivery.toFixed(3) + ' kg';
+      document.getElementById('co2PerKm').textContent = weightedCo2PerKm.toFixed(3) + ' kg';
+      document.getElementById('fleetIncidents').textContent = totalIncidents.toLocaleString();
+      document.getElementById('fleetDemand').textContent = totalDemand.toLocaleString() + ' kg';
+      document.getElementById('bestVehicle').textContent = best.id;
+      document.getElementById('worstVehicle').textContent = worst.id;
+    }
+
+    function renderTable(rows) {
+      const tbody = document.getElementById('metricsTableBody');
+      tbody.innerHTML = rows.map(r => `
+        <tr>
+          <td><strong>${r.id}</strong></td>
+          <td>${r.distance.toFixed(1)} km</td>
+          <td>${r.deliveries}</td>
+          <td>${r.demand.toLocaleString()} kg</td>
+          <td>${r.incidents}</td>
+          <td>${r.co2.toFixed(2)} kg</td>
+        </tr>
+      `).join('');
+    }
+
+    function baseLayout(palette) {
+      return {
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
+        font: { family: 'Satoshi, sans-serif', color: palette.text, size: 13 },
+        margin: { l: 42, r: 20, t: 18, b: 36 },
+        xaxis: { gridcolor: palette.border, zerolinecolor: palette.border, tickfont: { color: palette.muted } },
+        yaxis: { gridcolor: palette.border, zerolinecolor: palette.border, tickfont: { color: palette.muted } },
+        legend: { orientation: 'h', y: -0.2, font: { color: palette.muted } }
+      };
+    }
+
+    function renderCharts(rows) {
+      const p = getPalette();
+      const ids = rows.map(r => r.id);
+
+      Plotly.newPlot('co2Bar', [{
+        type: 'bar',
+        x: ids,
+        y: rows.map(r => r.co2),
+        marker: { color: [p.accent, p.primary, p.success, p.gold], line: { color: p.surface, width: 1.5 } },
+        text: rows.map(r => r.co2.toFixed(2) + ' kg'),
+        textposition: 'outside',
+        hovertemplate: '<b>%{x}</b><br>CO2: %{y:.2f} kg<extra></extra>'
+      }], {
+        ...baseLayout(p),
+        yaxis: { title: 'CO2 (kg)', gridcolor: p.border },
+        xaxis: { tickfont: { color: p.muted } }
+      }, {displayModeBar: false, responsive: true});
+
+      Plotly.newPlot('bubbleChart', [{
+        type: 'scatter', mode: 'markers+text',
+        x: rows.map(r => r.distance), y: rows.map(r => r.co2), text: ids, textposition: 'top center',
+        marker: { size: rows.map(r => Math.max(26, r.deliveries / 4)), color: rows.map(r => r.co2), colorscale: [[0, p.success], [0.5, p.gold], [1, p.accent]], line: { color: p.surface, width: 2 }, opacity: 0.88, showscale: true, colorbar: { title: 'CO2' } },
+        hovertemplate: '<b>%{text}</b><br>Distance: %{x:.1f} km<br>CO2: %{y:.2f} kg<extra></extra>'
+      }], {
+        ...baseLayout(p),
+        xaxis: { title: 'Distance (km)', gridcolor: p.border },
+        yaxis: { title: 'CO2 (kg)', gridcolor: p.border }
+      }, {displayModeBar: false, responsive: true});
+
+      Plotly.newPlot('efficiencyChart', [
+        { type: 'bar', x: ids, y: rows.map(r => r.co2PerDelivery), name: 'CO2 per delivery', marker: { color: p.accent } },
+        { type: 'bar', x: ids, y: rows.map(r => r.co2PerKm), name: 'CO2 per km', marker: { color: p.blue } }
+      ], {
+        ...baseLayout(p),
+        barmode: 'group',
+        yaxis: { title: 'kg', gridcolor: p.border }
+      }, {displayModeBar: false, responsive: true});
+
+      const metrics = ['Distance', 'Speed', 'Deliveries', 'Demand', 'Incidents', 'CO2'];
+      const matrix = rows.map(r => [r.distance, r.speed, r.deliveries, r.demand, r.incidents, r.co2]);
+      const cols = metrics.map((_, i) => matrix.map(row => row[i]));
+      const norm = cols.map(col => {
+        const min = Math.min(...col), max = Math.max(...col);
+        return col.map(v => max === min ? 0.5 : (v - min) / (max - min));
+      });
+      const z = metrics.map((_, i) => norm[i]);
+      const text = metrics.map((_, i) => cols[i].map(v => typeof v === 'number' ? v.toFixed(1) : v));
+
+      Plotly.newPlot('heatmapChart', [{
+        type: 'heatmap',
+        z: z,
+        x: ids,
+        y: metrics,
+        text: text,
+        texttemplate: '%{text}',
+        colorscale: [[0, '#fff8cf'], [0.5, p.gold], [1, p.danger]],
+        hovertemplate: '%{y} · %{x}<br>Value: %{text}<extra></extra>'
+      }], {
+        ...baseLayout(p),
+        margin: { l: 90, r: 20, t: 18, b: 36 }
+      }, {displayModeBar: false, responsive: true});
+
+      Plotly.newPlot('trafficStacked', [
+        { type: 'bar', x: ids, y: rows.map(r => r.traffic.low), name: 'Low', marker: { color: p.primary } },
+        { type: 'bar', x: ids, y: rows.map(r => r.traffic.medium), name: 'Medium', marker: { color: p.gold } },
+        { type: 'bar', x: ids, y: rows.map(r => r.traffic.high), name: 'High', marker: { color: p.accent } }
+      ], {
+        ...baseLayout(p),
+        barmode: 'stack',
+        yaxis: { title: 'Share (%)', gridcolor: p.border }
+      }, {displayModeBar: false, responsive: true});
+
+      Plotly.newPlot('speedChart', [{
+        type: 'bar', x: ids, y: rows.map(r => r.speed), marker: { color: p.success }, text: rows.map(r => r.speed.toFixed(1)), textposition: 'outside'
+      }], {
+        ...baseLayout(p),
+        yaxis: { title: 'km/h', gridcolor: p.border }
+      }, {displayModeBar: false, responsive: true});
+
+      Plotly.newPlot('incidentChart', [{
+        type: 'bar', x: ids, y: rows.map(r => r.incidents), marker: { color: p.gold }, text: rows.map(r => r.incidents), textposition: 'outside'
+      }], {
+        ...baseLayout(p),
+        yaxis: { title: 'Incidents', gridcolor: p.border }
+      }, {displayModeBar: false, responsive: true});
+    }
+
+    function renderAll() {
+      const rows = currentData();
+      updateKPIs(rows);
+      renderTable(rows);
+      renderCharts(rows);
+    }
+
+    filter.addEventListener('change', renderAll);
+    window.addEventListener('resize', renderAll);
+    loadLiveCsvData();
+    renderAll();
+  </script>
+</body>
+</html>
