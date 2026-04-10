@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+.eggs/
+*.manifest
+*.spec
+
+# Virtual environment
+.venv/
+venv/
+ENV/
+env/
+
+# IDEs
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+
+# Generated files
+*.sqlite3
+
+# Results and temporary data
+results/
+data/processed/
+temp_data/
+
+# Streamlit cache
+.cache/
+
+# Jupyter
+.ipynb_checkpoints/

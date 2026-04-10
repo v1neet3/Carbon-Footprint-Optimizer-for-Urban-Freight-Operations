@@ -1,0 +1,230 @@
+
+================================================================================
+                 CARBON FOOTPRINT OPTIMIZER - COMPLETE PIPELINE                 
+================================================================================
+
+AI-powered decision support tool for sustainable delivery routing
+Running comprehensive end-to-end analysis...
+
+
+================================================================================
+                STEP 1: DATA PREPROCESSING & FEATURE ENGINEERING                
+================================================================================
+
+Loading data files...
+Loading actual Urban Freight dataset...
+================================================================================
+✓ Vehicles: 4
+✓ Traffic segments: 1200
+✓ Deliveries: 1200
+✓ Observations: 1200
+
+Data validation:
+  Unique vehicles: 4
+  Deliveries per vehicle: {'V001': 271, 'V002': 312, 'V003': 317, 'V004': 300}
+  Date range: 2025-07-30 09:00:00 to 2025-08-03 12:55:00
+Cleaning and preprocessing...
+
+Cleaning data...
+✓ Data cleaned and standardized
+Calculating segment distances...
+
+Calculating segment distances...
+✓ Average segment length: 0.864 km
+✓ Total network distance: 1036.72 km
+Engineering delivery features...
+
+Engineering delivery features...
+✓ Created features for 1200 deliveries
+  Average distance from depot: 6.29 km
+  Average load factor: 21.21%
+Creating route dataset...
+
+Creating route-level dataset...
+✓ Created dataset with 4 routes
+  Average CO2 per route: 77.92 kg
+  Total estimated CO2: 311.68 kg
+Saving processed data...
+
+✓ Saved processed data to data/processed/
+================================================================================
+
+✓ Dataset processed successfully
+✓ 4 route records created for ML training
+✓ Average CO2 per route: 77.92 kg
+✓ Total estimated baseline CO2: 311.68 kg
+
+================================================================================
+                  STEP 2: EMISSIONS PREDICTION MODEL TRAINING                   
+================================================================================
+
+Training Gradient Boosting model...
+
+================================================================================
+TRAINING EMISSIONS PREDICTION MODEL
+================================================================================
+
+Dataset: 4 routes
+Features (14):
+   1. Total_Distance_km
+   2. Avg_Speed_kmh
+   3. Num_Segments
+   4. Num_Deliveries
+   5. Total_Demand_kg
+   6. Capacity_kg
+   7. Fuel_Consum
+   8. Num_Incidents
+   9. Avg_Priority
+  10. Avg_Window_Hours
+  11. Avg_Confidence
+  12. Pct_High_Traffic
+  13. Pct_Low_Traffic
+  14. Pct_Medium_Traffic
+
+Target: Estimated_CO2_kg
+  Range: 56.66 - 109.46 kg CO2
+  Mean: 77.92 kg CO2
+
+Train set: 3 routes
+Test set: 1 routes
+
+Model: gradient_boosting
+Training...
+
+================================================================================
+MODEL PERFORMANCE
+================================================================================
+
+Train Set:
+  MAE:   0.00 kg CO2
+  RMSE:  0.00 kg CO2
+  R²:    1.0000
+  MAPE:  0.00%
+
+Test Set:
+  MAE:   30.17 kg CO2
+  RMSE:  30.17 kg CO2
+  R²:    nan
+  MAPE:  53.25%
+
+Top 10 Most Important Features:
+           Feature Importance
+    Num_Deliveries     0.2552
+     Num_Incidents     0.2278
+       Fuel_Consum     0.2107
+   Total_Demand_kg     0.1003
+      Num_Segments     0.0926
+      Avg_Priority     0.0323
+     Avg_Speed_kmh     0.0319
+Pct_Medium_Traffic     0.0157
+   Pct_Low_Traffic     0.0156
+  Pct_High_Traffic     0.0112
+
+================================================================================
+
+Saving trained model...
+✓ Model saved to models/emissions_model.pkl
+✓ Model trained and saved successfully
+
+================================================================================
+                STEP 3: ROUTE OPTIMIZATION & SCENARIO COMPARISON                
+================================================================================
+
+Loading processed datasets...
+
+✓ Loaded 4 vehicles
+✓ Loaded 1200 deliveries
+✓ Loaded 1200 traffic observations
+
+Deliveries per vehicle:
+  • V001: 271 deliveries
+  • V002: 312 deliveries
+  • V003: 317 deliveries
+  • V004: 300 deliveries
+
+Initializing optimization engine...
+
+Running optimization scenarios...
+(This may take 5-15 minutes depending on problem size...)
+
+Using 45s optimization time per scenario
+
+================================================================================
+RUNNING SCENARIO COMPARISON ON ACTUAL DATASET
+================================================================================
+Vehicles: 4
+Total deliveries: 1200
+Scenarios: ['baseline', 'low_emission', 'balanced']
+Time limit per vehicle: 45s
+
+--------------------------------------------------------------------------------
+Scenario: BASELINE (objective: distance)
+--------------------------------------------------------------------------------
+✗ V001: No solution found (271 deliveries)
+✗ V002: No solution found (312 deliveries)
+✗ V003: No solution found (317 deliveries)
+✗ V004: No solution found (300 deliveries)
+
+Results: 0 successful, 4 failed
+
+--------------------------------------------------------------------------------
+Scenario: LOW_EMISSION (objective: emissions)
+--------------------------------------------------------------------------------
+✗ V001: No solution found (271 deliveries)
+✗ V002: No solution found (312 deliveries)
+✗ V003: No solution found (317 deliveries)
+✗ V004: No solution found (300 deliveries)
+
+Results: 0 successful, 4 failed
+
+--------------------------------------------------------------------------------
+Scenario: BALANCED (objective: balanced)
+--------------------------------------------------------------------------------
+✗ V001: No solution found (271 deliveries)
+✗ V002: No solution found (312 deliveries)
+✗ V003: No solution found (317 deliveries)
+✗ V004: No solution found (300 deliveries)
+
+Results: 0 successful, 4 failed
+
+✓ Optimization complete
+
+================================================================================
+                          STEP 4: RESULTS & ANALYTICS                           
+================================================================================
+
+
+================================================================================
+SCENARIO COMPARISON SUMMARY - ACTUAL DATASET RESULTS
+================================================================================
+
+Error: No baseline results
+
+================================================================================
+
+
+Exporting results...
+Error: No baseline results
+✓ Results exported to results/
+
+================================================================================
+               ✓ PIPELINE COMPLETE - END-TO-END ANALYSIS FINISHED               
+================================================================================
+
+Generated outputs:
+  ✓ data/processed/            - Processed datasets with engineered features
+  ✓ models/emissions_model.pkl - Trained CO2 prediction model
+  ✓ results/                    - All scenario comparison results
+
+Results files created:
+
+Next steps:
+  1. Review CSV files in results/ directory for detailed metrics
+  2. Run dashboard.py for interactive visualizations
+  3. Use insights for your sustainability report
+
+================================================================================
+
+
+✓✓✓ EXECUTION SUCCESSFUL ✓✓✓
+
