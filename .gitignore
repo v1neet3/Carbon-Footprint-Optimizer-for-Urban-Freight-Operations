@@ -30,7 +30,6 @@ env/
 *.sqlite3
 
 # Results and temporary data
-results/
 data/processed/
 temp_data/
 
